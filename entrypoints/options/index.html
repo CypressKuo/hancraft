@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HanCraft Settings</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-badge">漢</span>
+          <div>
+            <h1 data-i18n="optionsTitle">HanCraft Settings</h1>
+            <p class="subtitle" data-i18n="extDescription">
+              A clean, customizable Traditional &amp; Simplified Chinese web converter.
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn" id="btnExportConfig" data-i18n="btnExportConfig">
+            Export Config
+          </button>
+          <button type="button" class="btn" id="btnImportConfig" data-i18n="btnImportConfig">
+            Import Config
+          </button>
+          <input type="file" id="importConfigFile" accept=".json,application/json" hidden />
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="general" data-i18n="tabGeneral">
+          General
+        </button>
+        <button type="button" class="tab" data-tab="rules" data-i18n="tabRules">
+          Domain Rules
+        </button>
+        <button type="button" class="tab" data-tab="dict" data-i18n="tabDict">
+          Custom Dictionary
+        </button>
+      </nav>
+
+      <main class="content">
+        <!-- General Tab -->
+        <section class="panel active" id="panel-general">
+          <div class="card">
+            <h2 data-i18n="sectionConversion">Conversion Behavior</h2>
+
+            <div class="field">
+              <label for="autoMode" data-i18n="labelAutoMode">Auto-Conversion Mode</label>
+              <select id="autoMode">
+                <option value="manual" data-i18n="autoModeManual">Manual only</option>
+                <option value="rules" data-i18n="autoModeRules">Matching domain rules only</option>
+                <option value="all" data-i18n="autoModeAll">All websites (except blacklist)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="defaultDirection" data-i18n="labelDefaultDirection">Default Direction</label>
+              <select id="defaultDirection">
+                <option value="s2t" data-i18n="dirS2T">Simplified → Traditional</option>
+                <option value="t2s" data-i18n="dirT2S">Traditional → Simplified</option>
+                <option value="auto" data-i18n="dirAuto">Auto-detect (Bidirectional)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="convertStandard" data-i18n="labelConvertStandard">Conversion Standard</label>
+              <select id="convertStandard">
+                <option value="twp" data-i18n="stdTwp">Taiwan Standard + Regional Phrases (s2twp / tw2sp)</option>
+                <option value="char" data-i18n="stdChar">Characters Only (s2t / t2s)</option>
+              </select>
+            </div>
+
+            <div class="field-check">
+              <input type="checkbox" id="convertTitle" />
+              <label for="convertTitle" data-i18n="labelConvertTitle">Convert page title (document.title)</label>
+            </div>
+
+            <div class="field-check">
+              <input type="checkbox" id="dynamicObserve" />
+              <label for="dynamicObserve" data-i18n="labelDynamicObserve">
+                Auto-convert dynamically loaded content (SPA / infinite scroll)
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rules Tab -->
+        <section class="panel" id="panel-rules">
+          <div class="card">
+            <h2 data-i18n="sectionAddRule">Add Domain / URL Rule</h2>
+            <p class="hint" data-i18n="rulesHint">
+              Blacklist rules always take highest priority. Supports domains (e.g. zhihu.com), wildcards (*.example.com), URL prefixes, or Regular Expressions.
+            </p>
+            <form class="inline-form" id="ruleForm">
+              <input
+                type="text"
+                id="rulePattern"
+                required
+                data-i18n-placeholder="placeholderRulePattern"
+                placeholder="e.g. zhihu.com or ^https://.*\\.cn/"
+              />
+              <select id="ruleAction">
+                <option value="blacklist" data-i18n="actionBlacklist">Blacklist (No Convert)</option>
+                <option value="s2t" data-i18n="dirS2T">Simplified → Traditional</option>
+                <option value="t2s" data-i18n="dirT2S">Traditional → Simplified</option>
+                <option value="auto" data-i18n="dirAuto">Auto-detect (Bidirectional)</option>
+              </select>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="ruleIsRegex" />
+                <span data-i18n="labelRegex">RegExp</span>
+              </label>
+              <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="sectionTestRule">Test URL Against Rules</h2>
+            <div class="inline-form">
+              <input
+                type="text"
+                id="testUrlInput"
+                data-i18n-placeholder="placeholderTestUrl"
+                placeholder="https://www.zhihu.com/question/123"
+              />
+              <button type="button" class="btn" id="btnTestUrl" data-i18n="btnTest">Test</button>
+            </div>
+            <p class="test-result" id="testUrlResult"></p>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="sectionRuleList">Rule List</h2>
+            <div id="rulesList" class="table-list"></div>
+          </div>
+        </section>
+
+        <!-- Dictionary Tab -->
+        <section class="panel" id="panel-dict">
+          <div class="card">
+            <h2 data-i18n="sectionAddDict">Add Custom Dictionary Entry</h2>
+            <p class="hint" data-i18n="dictHint">
+              Custom entries override OpenCC. Protected terms remain untouched during conversion.
+            </p>
+            <form class="inline-form" id="dictForm">
+              <select id="dictType">
+                <option value="s2t" data-i18n="dictTypeS2T">Simplified → Traditional</option>
+                <option value="t2s" data-i18n="dictTypeT2S">Traditional → Simplified</option>
+                <option value="protect" data-i18n="dictTypeProtect">Protected (Never Convert)</option>
+              </select>
+              <input
+                type="text"
+                id="dictSource"
+                required
+                data-i18n-placeholder="placeholderDictSource"
+                placeholder="Source term"
+              />
+              <input
+                type="text"
+                id="dictTarget"
+                data-i18n-placeholder="placeholderDictTarget"
+                placeholder="Target replacement"
+              />
+              <button type="submit" class="btn btn-primary" data-i18n="btnAdd">Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="sectionDictList">Dictionary Entries</h2>
+              <div class="dict-actions">
+                <select id="dictFilter">
+                  <option value="all" data-i18n="filterAll">All</option>
+                  <option value="s2t" data-i18n="dictTypeS2T">Simplified → Traditional</option>
+                  <option value="t2s" data-i18n="dictTypeT2S">Traditional → Simplified</option>
+                  <option value="protect" data-i18n="dictTypeProtect">Protected (Never Convert)</option>
+                </select>
+                <button type="button" class="btn" id="btnImportDict" data-i18n="btnImportDict">
+                  Batch Import
+                </button>
+                <button type="button" class="btn" id="btnExportDict" data-i18n="btnExportDict">
+                  Export JSON
+                </button>
+              </div>
+            </div>
+            <div id="dictList" class="table-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Batch Import Modal -->
+    <dialog id="importDialog" class="dialog">
+      <div class="dialog-content">
+        <h3 data-i18n="importDialogTitle">Batch Import Dictionary</h3>
+        <p class="hint" data-i18n="importDialogHint">
+          Paste JSON array or plain text lines (source=target for replacements, or single term for protected).
+        </p>
+        <div class="field">
+          <label for="importTextType" data-i18n="importTextTypeLabel">Plain Text Type</label>
+          <select id="importTextType">
+            <option value="s2t" data-i18n="dictTypeS2T">Simplified → Traditional</option>
+            <option value="t2s" data-i18n="dictTypeT2S">Traditional → Simplified</option>
+            <option value="protect" data-i18n="dictTypeProtect">Protected (Never Convert)</option>
+          </select>
+        </div>
+        <textarea
+          id="importTextarea"
+          rows="8"
+          placeholder="软件=軟體&#10;内存=記憶體"
+        ></textarea>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="btnCancelImport" data-i18n="btnCancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmImport" data-i18n="btnImport">Import</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast hidden" id="toast"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

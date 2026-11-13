@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HanCraft</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="popup">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-badge">漢</span>
+          <div>
+            <h1 class="brand-name" data-i18n="extName">HanCraft</h1>
+            <p class="domain-text" id="domainLabel">—</p>
+          </div>
+        </div>
+        <span class="status-pill" id="statusPill" data-i18n="statusOriginal">Original</span>
+      </header>
+
+      <section class="section">
+        <div class="action-grid">
+          <button type="button" class="btn btn-primary" id="btnS2T" data-i18n="btnToTrad">
+            Traditional
+          </button>
+          <button type="button" class="btn btn-primary" id="btnT2S" data-i18n="btnToSimp">
+            Simplified
+          </button>
+          <button type="button" class="btn" id="btnAuto" data-i18n="btnSmartToggle">
+            Smart Auto
+          </button>
+          <button type="button" class="btn" id="btnRestore" data-i18n="btnRestore">
+            Restore
+          </button>
+        </div>
+      </section>
+
+      <section class="section site-rules" id="siteRuleSection">
+        <p class="section-label" data-i18n="popupSiteActions">Current Site Rules</p>
+        <div class="rule-buttons">
+          <button type="button" class="btn btn-outline" id="btnToggleBlacklist" data-i18n="btnAddBlacklist">
+            Add to Blacklist
+          </button>
+          <button type="button" class="btn btn-outline" id="btnAutoSite" data-i18n="btnAutoThisSite">
+            Auto-Convert Site
+          </button>
+        </div>
+      </section>
+
+      <p class="notice hidden" id="unavailableNotice" data-i18n="popupUnavailable">
+        This page cannot be converted.
+      </p>
+
+      <footer class="footer">
+        <button type="button" class="link-btn" id="btnOptions" data-i18n="btnOpenOptions">
+          Settings, Rules &amp; Dictionary →
+        </button>
+      </footer>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
