@@ -1,61 +1,58 @@
-# HanCraft (漢匠)
+# HanCraft (漢匠) — 簡繁體中文網頁轉換工具
 
-[English](./README.md) | 繁體中文
+[English](./README.md) | **繁體中文**
 
-一款簡潔且可高度自訂的 **Safari** 與 **Chrome** 簡繁體中文網頁轉換擴充功能，使用 [WXT](https://wxt.dev/)、TypeScript 與 [opencc-js](https://github.com/nk2028/opencc-js) 開發。
+![Safari 延伸功能](https://img.shields.io/badge/Safari%20(macOS)-Open%20Source-006CFF?style=for-the-badge&logo=safari&logoColor=white)
+![Chrome 擴充功能](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
 
-## 功能特色
+一款簡潔且可高度自訂的 **Safari** 與 **Chrome** 簡繁體中文網頁轉換擴充功能，基於 **WXT + TypeScript + Manifest V3 + opencc-js** 開發。
 
-- **彈性轉換模式**：
-  - **簡體 → 正體**（支援台灣正體＋慣用詞彙轉換 `s2twp`，或僅字形轉換 `s2t`）
-  - **正體 → 簡體**（`tw2sp` 或 `t2s`）
-  - **雙向智慧偵測**：自動偵測當前網頁偏簡體或正體，並進行對應轉換。
-  - **一鍵還原原文**：完整保留原始文字與網頁標題，隨時可無損還原。
-- **網域與網址規則**：
-  - 三種全域自動轉換模式：**僅手動**、**僅符合規則網站**、**所有網站自動轉換（黑名單排除）**。
-  - **黑名單最高優先權**：命中黑名單的網站絕不自動轉換。
-  - 支援網域（如 `zhihu.com`）、萬用字元（`*.example.com`）、網址前綴及**正規表示式（RegExp）**。
-  - 設定頁內建「網址比對測試工具」，可即時驗證規則命中結果。
-- **自訂字詞庫與保護詞**：
-  - 自訂「簡 → 正」與「正 → 簡」替換詞彙，優先套用於 OpenCC 詞庫。
-  - 支援**保護詞**設定，確保專有名詞或特定術語在轉換時保持原文不被改寫。
-  - 支援 JSON 與純文字（`原文=替換文`）批次匯入／匯出。
-- **動態內容支援**：透過 `MutationObserver` 自動轉換 SPA 或無限捲動載入的新內容，並自動跳過 `<code>`、`<pre>`、`<input>`、`<textarea>` 等區塊。
-- **完全離線與隱私安全**：所有轉換皆在瀏覽器本機完成，不傳送任何瀏覽資料。
-- **多語系與深淺色介面**：內建繁體中文、簡體中文與英文介面，並自動跟隨系統深淺色模式。
+---
 
-## 開發指南
+## ✨ 核心特色
 
-### 環境需求
+- **彈性轉換模式**：支援**簡體 → 正體**（台灣正體＋慣用詞彙 `s2twp`，或僅字形 `s2t`）、**正體 → 簡體**（`tw2sp` 或 `t2s`）、**雙向智慧偵測**，以及隨時可**一鍵無損還原**原文與網頁標題。
+- **網域規則與黑名單優先權**：提供**僅手動**、**僅符合規則網站**與**所有網站自動轉換（黑名單排除）**三種全域模式。黑名單永遠具有最高優先權，並支援網域、萬用字元（`*.example.com`）、網址前綴、**正規表示式（RegExp）**與即時網址比對測試工具。
+- **自訂字詞庫與保護詞**：可自訂「簡 → 正」與「正 → 簡」替換詞彙（優先於 OpenCC 詞庫），並支援**保護詞**設定確保專有名詞不被改寫；提供 JSON 與純文字（`原文=替換文`）批次匯入／匯出。
+- **動態內容支援與安全遍歷**：透過 `MutationObserver` 自動轉換 SPA 或無限捲動載入的新內容，同時自動跳過 `<code>`、`<pre>`、`<input>`、`<textarea>` 與 `[contenteditable="true"]` 區塊。
+- **多語系與深淺色介面**：內建繁體中文（`zh_TW`）、簡體中文（`zh_CN`）與英文介面，並自動跟隨系統深淺色外觀。
 
-- Node.js 18+
-- Xcode（僅建置 Safari 擴充功能時需要）
+---
 
-### 安裝與建置
+## 🛠 本地開發與打包建置
 
 ```bash
+# 安裝相依套件
 npm install
+
+# 啟動本地開發模式（支援 HMR 熱重載）
+npm run dev
+
+# 執行 TypeScript 型別檢查
 npm run typecheck
+
+# 建置未封裝擴充功能（輸出至 dist/chrome-mv3）
 npm run build
-```
 
-建置完成後的擴充功能檔案會輸出至專案內的 `dist/chrome-mv3/` 目錄。
+# 打包 Chrome Web Store 上架用壓縮檔（輸出至 dist/hancraft-1.0.0-chrome.zip）
+npm run zip
 
-### 在 Chrome 中載入測試
-
-1. 開啟 `chrome://extensions/` 並打開右上角的**開發人員模式**。
-2. 點擊**載入未封裝項目**，選擇專案底下的 `dist/chrome-mv3` 目錄。
-
-### 打包為 Safari 擴充功能 (Xcode)
-
-使用 Xcode 內建工具將 WebExtension 轉換為 Safari Extension App 專案：
-
-```bash
+# 產生 Safari 擴充功能 Xcode 專案
 xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier me.cisplatin.hancraft --macos-only --no-open
 ```
 
-轉換後即可使用 Xcode 開啟 `HanCraft/HanCraft.xcodeproj` 進行本機執行或封裝上架 Mac App Store。
+---
 
-## 隱私權政策
+## 📦 在 Chrome 中載入未封裝項目進行測試
 
-請參閱 [PRIVACY_POLICY.md](./PRIVACY_POLICY.md)。
+1. 執行 `npm run build`。
+2. 在 Chrome 瀏覽器網址列輸入 `chrome://extensions/`。
+3. 開啟右上角的 **「開發人員模式（Developer mode）」**。
+4. 點擊左上角 **「載入未封裝項目（Load unpacked）」**，選擇專案中的 `dist/chrome-mv3` 資料夾。
+5. 前往任意中文網頁並點擊工具列上的 HanCraft 圖示，即可進行轉換或管理網域規則。
+
+---
+
+## 🔒 隱私權承諾
+
+HanCraft 完全於瀏覽器**本地端離線執行**，絕不收集、追蹤或傳輸任何使用者資料、瀏覽紀錄與網頁內容。詳細說明請參閱 [PRIVACY_POLICY.md](./PRIVACY_POLICY.md)。
