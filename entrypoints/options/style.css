@@ -69,17 +69,11 @@ body {
   gap: 12px;
 }
 
-.brand-badge {
+.brand-icon {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 20px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .brand h1 {
