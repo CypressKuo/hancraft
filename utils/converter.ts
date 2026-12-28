@@ -92,7 +92,15 @@ export function compileCustomDict(
   // and sort longest-first so compound terms match before substrings.
   const relevant = entries
     .filter((e) => e.enabled && e.source.length > 0 && (e.type === 'protect' || e.type === direction))
-    .sort((a, b) => b.source.length - a.source.length);
+    .sort((a, b) => {
+      if (b.source.length !== a.source.length) {
+        return b.source.length - a.source.length;
+      }
+      if (a.type !== b.type) {
+        return a.type === 'protect' ? 1 : -1;
+      }
+      return 0;
+    });
 
   for (const entry of relevant) {
     if (!replacements.has(entry.source)) {
