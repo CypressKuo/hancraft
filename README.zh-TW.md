@@ -6,6 +6,10 @@
 
 支援 macOS、iOS 與 iPadOS 的 Safari 簡繁體中文網頁轉換擴充功能，可自訂規則與字詞庫，使用 WXT、TypeScript、Manifest V3 與 opencc-js 開發。
 
+![HanCraft 簡繁轉換前後對照預覽](./assets/hancraft-before-after-zhTW-1280x800.png)
+
+![HanCraft 淺色與深色雙模式設定頁](./assets/hancraft-light-dark-zhTW-1280x800.png)
+
 ---
 
 ## ✨ 核心特色
