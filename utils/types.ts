@@ -18,6 +18,8 @@ export interface DomainRule {
 
 export type CustomDictType = 's2t' | 't2s' | 'protect';
 
+export type NonChineseLang = 'ja' | 'ko';
+
 export interface CustomDictEntry {
   id: string;
   source: string;
@@ -32,6 +34,7 @@ export interface HanCraftConfig {
   convertStandard: ConvertStandard;
   convertTitle: boolean;
   dynamicObserve: boolean;
+  skipNonChinese: boolean;
   rules: DomainRule[];
   customDict: CustomDictEntry[];
 }
@@ -42,6 +45,7 @@ export const DEFAULT_CONFIG: HanCraftConfig = {
   convertStandard: 'twp',
   convertTitle: true,
   dynamicObserve: true,
+  skipNonChinese: true,
   rules: [],
   customDict: [],
 };
@@ -51,6 +55,7 @@ export interface PageStatus {
   isBlacklisted: boolean;
   matchedRulePattern?: string;
   hostname?: string | null;
+  skippedLang?: NonChineseLang;
 }
 
 export type ContentMessage =

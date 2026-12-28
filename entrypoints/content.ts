@@ -1,6 +1,7 @@
 import {
   compileCustomDict,
   convertText,
+  detectNonChinesePage,
   resolveDirection,
   type CompiledCustomDict,
 } from '../utils/converter';
@@ -10,6 +11,7 @@ import type {
   ContentMessage,
   ConversionDirection,
   HanCraftConfig,
+  NonChineseLang,
   PageStatus,
   ResolvedDirection,
 } from '../utils/types';
@@ -41,6 +43,7 @@ export default defineContentScript({
     let currentState: 'original' | ResolvedDirection = 'original';
     let currentConfig: HanCraftConfig | null = null;
     let isBlacklisted = false;
+    let skippedLang: NonChineseLang | undefined;
     let matchedRulePattern: string | undefined;
     let observer: MutationObserver | null = null;
     let isApplying = false;
@@ -212,12 +215,17 @@ export default defineContentScript({
       });
     }
 
+    function getSampleText(): string {
+      return (
+        originalTitle ??
+        document.title + ' ' + (document.body?.innerText || document.body?.textContent || '').slice(0, 4000)
+      );
+    }
+
     function convertPage(direction: ConversionDirection, config: HanCraftConfig): void {
       if (!document.body) return;
 
-      const sampleText =
-        originalTitle ??
-        document.title + ' ' + (document.body.innerText || document.body.textContent || '').slice(0, 4000);
+      const sampleText = getSampleText();
       const resolved = resolveDirection(direction, sampleText);
       const compiledDict = getCompiledDict(config, resolved);
 
@@ -225,6 +233,7 @@ export default defineContentScript({
       applyConversionToNodes(nodes, resolved, config, compiledDict);
       applyTitle(resolved, config, compiledDict);
 
+      skippedLang = undefined;
       currentState = resolved;
       startObserver(config);
     }
@@ -256,6 +265,14 @@ export default defineContentScript({
       currentState = 'original';
     }
 
+    function checkAutoSkipLang(
+      config: HanCraftConfig,
+      hasMatchedRule: boolean,
+    ): NonChineseLang | null {
+      if (!config.skipNonChinese || hasMatchedRule) return null;
+      return detectNonChinesePage(document.documentElement.lang, getSampleText());
+    }
+
     async function init(): Promise<void> {
       currentConfig = await getConfig();
       invalidateDictCache();
@@ -264,6 +281,11 @@ export default defineContentScript({
       matchedRulePattern = evaluation.matchedRule?.pattern;
 
       if (evaluation.shouldConvert && evaluation.direction) {
+        const detected = checkAutoSkipLang(currentConfig, Boolean(evaluation.matchedRule));
+        if (detected) {
+          skippedLang = detected;
+          return;
+        }
         convertPage(evaluation.direction, currentConfig);
       }
     }
@@ -275,11 +297,26 @@ export default defineContentScript({
       isBlacklisted = evaluation.isBlacklisted;
       matchedRulePattern = evaluation.matchedRule?.pattern;
 
-      if (isBlacklisted && currentState !== 'original') {
-        restorePage();
+      if (isBlacklisted) {
+        skippedLang = undefined;
+        if (currentState !== 'original') {
+          restorePage();
+        }
         return;
       }
 
+      if (evaluation.shouldConvert && evaluation.direction) {
+        const detected = checkAutoSkipLang(nextConfig, Boolean(evaluation.matchedRule));
+        if (detected) {
+          if (currentState !== 'original') {
+            restorePage();
+          }
+          skippedLang = detected;
+          return;
+        }
+      }
+
+      skippedLang = undefined;
       if (currentState !== 'original') {
         convertPage(currentState, nextConfig);
       } else if (evaluation.shouldConvert && evaluation.direction) {
@@ -293,6 +330,7 @@ export default defineContentScript({
         isBlacklisted,
         matchedRulePattern,
         hostname: extractHostname(window.location.href),
+        skippedLang,
       };
     }
 
@@ -324,6 +362,7 @@ export default defineContentScript({
       }
 
       if (msg.type === 'RESTORE') {
+        skippedLang = undefined;
         restorePage();
         sendResponse(buildStatus());
         return false;

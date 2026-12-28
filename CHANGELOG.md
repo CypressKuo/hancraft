@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **ReDoS Protection & Linear Wildcard Matching**: Added static regex validation (`validateRuleRegex`) blocking nested repeating quantifiers, repeating alternations, and backreferences; replaced wildcard regex conversion with a non-backtracking linear matcher and `2,048`-char URL cap.
 - **Design System & Vector Source**: Added `DESIGN.md` and `public/icon/icon.svg` aligned with the WikiCraft visual system.
 - **Accessibility & Footer Parity**: Added dynamic `<html lang>` detection, `:focus-visible` outlines, `role="status" aria-live="polite"` status pill, coarse-pointer touch targets, `prefers-reduced-motion` support, `Report issue` links, and dynamic version tags.
+- **Japanese & Korean Auto-Skip Guard (`skipNonChinese`)**: Added `detectNonChinesePage()` checking `<html lang>` (`ja`/`ko`) and Kana/Hangul script ratios (with stricter thresholds on `lang="zh*"` pages), enabled by default with an Options toggle and Popup status pill (`Skipped (JA)` / `Skipped (KO)`). Manual conversion still works anytime.
 
 ### Changed
 - **Craft Visual Alignment**: Aligned Popup and Options color tokens, radii, icon borders, and typography directly with WikiCraft's Notion & Craft palette (Warm Paper Light / Charcoal Dark, WCAG AA contrast).

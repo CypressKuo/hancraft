@@ -61,6 +61,7 @@ const defaultDirectionEl = document.getElementById('defaultDirection') as HTMLSe
 const convertStandardEl = document.getElementById('convertStandard') as HTMLSelectElement;
 const convertTitleEl = document.getElementById('convertTitle') as HTMLInputElement;
 const dynamicObserveEl = document.getElementById('dynamicObserve') as HTMLInputElement;
+const skipNonChineseEl = document.getElementById('skipNonChinese') as HTMLInputElement;
 
 function renderGeneral(): void {
   autoModeEl.value = config.autoMode;
@@ -68,6 +69,7 @@ function renderGeneral(): void {
   convertStandardEl.value = config.convertStandard;
   convertTitleEl.checked = config.convertTitle;
   dynamicObserveEl.checked = config.dynamicObserve;
+  skipNonChineseEl.checked = config.skipNonChinese;
 }
 
 async function persistAndNotify(): Promise<void> {
@@ -97,6 +99,11 @@ convertTitleEl.addEventListener('change', () => {
 
 dynamicObserveEl.addEventListener('change', () => {
   config.dynamicObserve = dynamicObserveEl.checked;
+  void persistAndNotify();
+});
+
+skipNonChineseEl.addEventListener('change', () => {
+  config.skipNonChinese = skipNonChineseEl.checked;
   void persistAndNotify();
 });
 

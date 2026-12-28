@@ -23,7 +23,7 @@ let activeTabId: number | null = null;
 let currentHost: string | null = null;
 
 function renderStatus(status: PageStatus): void {
-  statusPill.classList.remove('active', 'blacklisted');
+  statusPill.classList.remove('active', 'blacklisted', 'skipped');
 
   if (status.isBlacklisted) {
     statusPill.textContent = t('statusBlacklisted');
@@ -34,6 +34,12 @@ function renderStatus(status: PageStatus): void {
   } else if (status.state === 't2s') {
     statusPill.textContent = t('statusSimplified');
     statusPill.classList.add('active');
+  } else if (status.skippedLang === 'ja') {
+    statusPill.textContent = t('statusSkippedJa');
+    statusPill.classList.add('skipped');
+  } else if (status.skippedLang === 'ko') {
+    statusPill.textContent = t('statusSkippedKo');
+    statusPill.classList.add('skipped');
   } else {
     statusPill.textContent = t('statusOriginal');
   }

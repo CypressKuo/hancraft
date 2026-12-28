@@ -153,6 +153,9 @@ export function sanitizeConfig(
   const dynamicObserve =
     typeof base.dynamicObserve === 'boolean' ? base.dynamicObserve : fallback.dynamicObserve;
 
+  const skipNonChinese =
+    typeof base.skipNonChinese === 'boolean' ? base.skipNonChinese : fallback.skipNonChinese;
+
   let skippedRules = 0;
   let rules: DomainRule[];
   if (Array.isArray(base.rules)) {
@@ -202,6 +205,7 @@ export function sanitizeConfig(
       convertStandard,
       convertTitle,
       dynamicObserve,
+      skipNonChinese,
       rules,
       customDict,
     },

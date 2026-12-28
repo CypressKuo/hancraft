@@ -16,6 +16,8 @@
   --success-text: #146c2e;
   --warn-bg: rgba(212, 76, 71, 0.12);
   --warn-text: #b42318;
+  --skip-bg: rgba(217, 119, 6, 0.12);
+  --skip-text: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +39,8 @@
     --success-text: #56d364;
     --warn-bg: rgba(229, 115, 104, 0.16);
     --warn-text: #f2a29c;
+    --skip-bg: rgba(245, 158, 11, 0.16);
+    --skip-text: #fcd34d;
   }
 }
 
@@ -130,6 +134,11 @@ body {
 .status-pill.blacklisted {
   background: var(--warn-bg);
   color: var(--warn-text);
+}
+
+.status-pill.skipped {
+  background: var(--skip-bg);
+  color: var(--skip-text);
 }
 
 .section {

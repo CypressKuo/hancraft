@@ -3,6 +3,7 @@ import type {
   ConversionDirection,
   ConvertStandard,
   CustomDictEntry,
+  NonChineseLang,
   ResolvedDirection,
 } from './types';
 
@@ -44,6 +45,53 @@ function countDiffChars(a: string, b: string): number {
     }
   }
   return diff;
+}
+
+const KANA_RE = /[\u3040-\u309f\u30a0-\u30ff\uff66-\uff9f]/g;
+const HANGUL_RE = /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/g;
+const HAN_RE = /[\u3400-\u4dbf\u4e00-\u9fff]/g;
+
+/**
+ * Detects Japanese or Korean pages so auto-conversion avoids corrupting
+ * Japanese shinjitai / Korean hanja that share code points with Simplified Chinese.
+ */
+export function detectNonChinesePage(
+  htmlLang: string,
+  sampleText: string,
+): NonChineseLang | null {
+  const lang = (htmlLang || '').trim().toLowerCase();
+  if (lang === 'ja' || lang.startsWith('ja-') || lang.startsWith('ja_')) {
+    return 'ja';
+  }
+  if (lang === 'ko' || lang.startsWith('ko-') || lang.startsWith('ko_')) {
+    return 'ko';
+  }
+
+  const trimmed = sampleText.trim().slice(0, 4000);
+  if (!trimmed) return null;
+
+  const kanaCount = trimmed.match(KANA_RE)?.length ?? 0;
+  const hangulCount = trimmed.match(HANGUL_RE)?.length ?? 0;
+  const hanCount = trimmed.match(HAN_RE)?.length ?? 0;
+
+  // Use a stricter threshold when the page explicitly declares a Chinese locale,
+  // so Chinese articles quoting a few Japanese/Korean terms are never skipped.
+  const isDeclaredChinese =
+    lang === 'zh' || lang.startsWith('zh-') || lang.startsWith('zh_');
+  const minCount = isDeclaredChinese ? 20 : 8;
+  const minRatio = isDeclaredChinese ? 0.4 : 0.12;
+
+  const jaDenom = kanaCount + hanCount;
+  if (kanaCount >= minCount && kanaCount >= hangulCount && jaDenom > 0 && kanaCount / jaDenom >= minRatio) {
+    return 'ja';
+  }
+
+  const koDenom = hangulCount + hanCount;
+  if (hangulCount >= minCount && koDenom > 0 && hangulCount / koDenom >= minRatio) {
+    return 'ko';
+  }
+
+  return null;
 }
 
 export function detectDirection(sampleText: string): ResolvedDirection {
