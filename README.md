@@ -16,7 +16,7 @@ A clean, customizable **Traditional & Simplified Chinese web converter** for **S
 - **Custom Dictionary & Protected Terms**: Define custom `Simplified → Traditional` and `Traditional → Simplified` replacements (taking priority over both OpenCC and protected terms), plus **Protected Terms** that stay untouched. Supports JSON and plain-text (`source=target`) batch import/export.
 - **Hardened & Local-First**: Allowlist schema validation, rule/dictionary size caps (`500` rules / `5,000` terms / `2 MB` import), static ReDoS regex checks, non-backtracking wildcard matching, and `WeakRef`-based DOM node tracking.
 - **Dynamic Content & Safe DOM Traversal**: Automatically converts dynamically loaded content (SPAs, infinite scroll) via `MutationObserver` while skipping `<svg>`, `<code>`, `<pre>`, `<input>`, `<textarea>`, and editable `[contenteditable]` elements.
-- **Multi-Language UI & Craft Design**: Supports English, Traditional Chinese (`zh_TW`), and Simplified Chinese (`zh_CN`) with automatic Light/Dark mode aligned with the [WikiCraft Design System](./DESIGN.md).
+- **Multi-Language UI & Craft Design**: Supports English, Traditional Chinese (`zh_TW`), and Simplified Chinese (`zh_CN`) with automatic Light/Dark mode aligned with WikiCraft (see [DESIGN.md](./DESIGN.md)).
 
 ---
 
