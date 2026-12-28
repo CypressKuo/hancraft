@@ -1,6 +1,21 @@
 import { applyI18n, t } from '../../utils/i18n';
-import { evaluatePageRules } from '../../utils/rules';
-import { createId, getConfig, saveConfig } from '../../utils/storage';
+import {
+  MAX_RULE_PATTERN_LENGTH,
+  evaluatePageRules,
+  validateRuleRegex,
+} from '../../utils/rules';
+import { getConfig, saveConfig } from '../../utils/storage';
+import {
+  MAX_DICT_ENTRIES,
+  MAX_DICT_TERM_LENGTH,
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_TEXT_LENGTH,
+  MAX_RULES,
+  createId,
+  isRecord,
+  sanitizeConfig,
+  sanitizeDictEntry,
+} from '../../utils/validate';
 import type {
   AutoMode,
   ConversionDirection,
@@ -169,10 +184,23 @@ ruleForm.addEventListener('submit', (e) => {
   const pattern = rulePatternEl.value.trim();
   if (!pattern) return;
 
+  if (config.rules.length >= MAX_RULES) {
+    showToast(t('toastImportLimit', [String(MAX_RULES)]));
+    return;
+  }
+
+  if (pattern.length > MAX_RULE_PATTERN_LENGTH) {
+    showToast(t('toastUnsafeRegex'));
+    return;
+  }
+
   if (ruleIsRegexEl.checked) {
-    try {
-      new RegExp(pattern);
-    } catch {
+    const check = validateRuleRegex(pattern);
+    if (check === 'unsafe') {
+      showToast(t('toastUnsafeRegex'));
+      return;
+    }
+    if (check !== 'ok') {
       showToast(t('toastInvalidRegex'));
       return;
     }
@@ -300,11 +328,15 @@ dictFilterEl.addEventListener('change', renderDict);
 
 dictForm.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (config.customDict.length >= MAX_DICT_ENTRIES) {
+    showToast(t('toastImportLimit', [String(MAX_DICT_ENTRIES)]));
+    return;
+  }
   const type = dictTypeEl.value as CustomDictType;
   const source = dictSourceEl.value.trim();
   const target = dictTargetEl.value.trim();
-  if (!source) return;
-  if (type !== 'protect' && !target) return;
+  if (!source || source.length > MAX_DICT_TERM_LENGTH) return;
+  if (type !== 'protect' && (!target || target.length > MAX_DICT_TERM_LENGTH)) return;
 
   const entry: CustomDictEntry = {
     id: createId(),
@@ -350,25 +382,32 @@ btnConfirmImport.addEventListener('click', () => {
     return;
   }
 
-  let added = 0;
+  if (raw.length > MAX_IMPORT_TEXT_LENGTH) {
+    showToast(t('toastImportTooLarge'));
+    return;
+  }
+
+  const usedIds = new Set(config.customDict.map((e) => e.id));
+  const imported: CustomDictEntry[] = [];
+  let skipped = 0;
+
   if (raw.startsWith('[')) {
     try {
-      const parsed = JSON.parse(raw) as Partial<CustomDictEntry>[];
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          if (!item.source) continue;
-          const type: CustomDictType =
-            item.type === 's2t' || item.type === 't2s' || item.type === 'protect'
-              ? item.type
-              : 's2t';
-          config.customDict.unshift({
-            id: createId(),
-            source: String(item.source),
-            target: type === 'protect' ? '' : String(item.target ?? ''),
-            type,
-            enabled: item.enabled ?? true,
-          });
-          added++;
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        showToast(t('toastInvalidJson'));
+        return;
+      }
+      for (const item of parsed) {
+        if (config.customDict.length + imported.length >= MAX_DICT_ENTRIES) {
+          skipped++;
+          continue;
+        }
+        const entry = sanitizeDictEntry(item, usedIds);
+        if (entry) {
+          imported.push(entry);
+        } else {
+          skipped++;
         }
       }
     } catch {
@@ -381,37 +420,48 @@ btnConfirmImport.addEventListener('click', () => {
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith('#')) continue;
+      if (config.customDict.length + imported.length >= MAX_DICT_ENTRIES) {
+        skipped++;
+        continue;
+      }
       if (defaultType === 'protect') {
-        config.customDict.unshift({
-          id: createId(),
-          source: trimmed,
-          target: '',
-          type: 'protect',
-          enabled: true,
-        });
-        added++;
+        const entry = sanitizeDictEntry({ source: trimmed, target: '', type: 'protect', enabled: true }, usedIds);
+        if (entry) {
+          imported.push(entry);
+        } else {
+          skipped++;
+        }
       } else {
         const sepIdx = trimmed.indexOf('=');
-        if (sepIdx <= 0) continue;
+        if (sepIdx <= 0) {
+          skipped++;
+          continue;
+        }
         const source = trimmed.slice(0, sepIdx).trim();
         const target = trimmed.slice(sepIdx + 1).trim();
-        if (!source || !target) continue;
-        config.customDict.unshift({
-          id: createId(),
-          source,
-          target,
-          type: defaultType,
-          enabled: true,
-        });
-        added++;
+        const entry = sanitizeDictEntry({ source, target, type: defaultType, enabled: true }, usedIds);
+        if (entry) {
+          imported.push(entry);
+        } else {
+          skipped++;
+        }
       }
     }
   }
 
   importDialog.close();
-  if (added > 0) {
+  if (imported.length > 0) {
+    config.customDict.unshift(...imported);
     renderDict();
-    void persistAndNotify();
+    void saveConfig(config).then(() => {
+      showToast(
+        skipped > 0
+          ? t('toastImportSummary', [String(imported.length), String(skipped)])
+          : t('toastSaved'),
+      );
+    });
+  } else if (skipped > 0) {
+    showToast(t('toastImportSummary', ['0', String(skipped)]));
   }
 });
 
@@ -432,18 +482,33 @@ importConfigFile.addEventListener('change', async () => {
   const file = importConfigFile.files?.[0];
   if (!file) return;
   try {
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      showToast(t('toastImportTooLarge'));
+      return;
+    }
     const text = await file.text();
-    const parsed = JSON.parse(text) as Partial<HanCraftConfig>;
-    config = {
-      ...config,
-      ...parsed,
-      rules: Array.isArray(parsed.rules) ? parsed.rules : config.rules,
-      customDict: Array.isArray(parsed.customDict) ? parsed.customDict : config.customDict,
-    };
+    const parsed: unknown = JSON.parse(text);
+    if (!isRecord(parsed)) {
+      showToast(t('toastInvalidConfig'));
+      return;
+    }
+    const result = sanitizeConfig(parsed, config);
+    config = result.config;
     renderGeneral();
     renderRules();
     renderDict();
-    await persistAndNotify();
+    await saveConfig(config);
+    const totalSkipped = result.skippedRules + result.skippedDict;
+    if (totalSkipped > 0) {
+      showToast(
+        t('toastImportSummary', [
+          String(config.rules.length + config.customDict.length),
+          String(totalSkipped),
+        ]),
+      );
+    } else {
+      showToast(t('toastSaved'));
+    }
   } catch {
     showToast(t('toastInvalidJson'));
   } finally {

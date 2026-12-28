@@ -71,5 +71,10 @@
   "btnImport": { "message": "Import" },
   "toastSaved": { "message": "Settings saved" },
   "toastInvalidRegex": { "message": "Invalid Regular Expression" },
-  "toastInvalidJson": { "message": "Invalid JSON format" }
+  "toastUnsafeRegex": { "message": "Regular Expression rejected (too long or unsafe backtracking pattern)" },
+  "toastInvalidJson": { "message": "Invalid JSON format" },
+  "toastInvalidConfig": { "message": "Invalid configuration file format" },
+  "toastImportTooLarge": { "message": "Import exceeds maximum allowed size (2 MB)" },
+  "toastImportLimit": { "message": "Maximum limit reached ($1 entries)" },
+  "toastImportSummary": { "message": "Imported $1 entries (skipped $2 invalid or unsafe)" }
 }

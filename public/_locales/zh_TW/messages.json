@@ -71,5 +71,10 @@
   "btnImport": { "message": "匯入" },
   "toastSaved": { "message": "設定已儲存" },
   "toastInvalidRegex": { "message": "正規表示式語法無效" },
-  "toastInvalidJson": { "message": "JSON 格式無效" }
+  "toastUnsafeRegex": { "message": "正規表示式不安全或過長（已攔截潛在 ReDoS 風險）" },
+  "toastInvalidJson": { "message": "JSON 格式無效" },
+  "toastInvalidConfig": { "message": "設定檔格式無效" },
+  "toastImportTooLarge": { "message": "匯入內容超過大小上限（2 MB）" },
+  "toastImportLimit": { "message": "已達筆數上限（$1 筆）" },
+  "toastImportSummary": { "message": "已匯入 $1 筆（已略過 $2 筆無效或不安全項目）" }
 }

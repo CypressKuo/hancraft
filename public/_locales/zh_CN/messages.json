@@ -71,5 +71,10 @@
   "btnImport": { "message": "导入" },
   "toastSaved": { "message": "设置已保存" },
   "toastInvalidRegex": { "message": "正则表达式语法无效" },
-  "toastInvalidJson": { "message": "JSON 格式无效" }
+  "toastUnsafeRegex": { "message": "正则表达式不安全或过长（已拦截潜在 ReDoS 风险）" },
+  "toastInvalidJson": { "message": "JSON 格式无效" },
+  "toastInvalidConfig": { "message": "配置文件格式无效" },
+  "toastImportTooLarge": { "message": "导入内容超过大小上限（2 MB）" },
+  "toastImportLimit": { "message": "已达条数上限（$1 条）" },
+  "toastImportSummary": { "message": "已导入 $1 条（已跳过 $2 条无效或不安全项）" }
 }

@@ -1,6 +1,7 @@
 import { applyI18n, t } from '../../utils/i18n';
 import { extractHostname } from '../../utils/rules';
-import { createId, getConfig, saveConfig } from '../../utils/storage';
+import { getConfig, saveConfig } from '../../utils/storage';
+import { createId } from '../../utils/validate';
 import type { ContentMessage, PageStatus } from '../../utils/types';
 
 applyI18n();
