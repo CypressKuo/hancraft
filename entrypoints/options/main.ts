@@ -44,14 +44,32 @@ function showToast(message: string): void {
   }, 2200);
 }
 
-// Tabs
-document.querySelectorAll<HTMLButtonElement>('.tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    const target = tab.dataset.tab;
-    document.querySelectorAll('.tab').forEach((el) => el.classList.toggle('active', el === tab));
-    document.querySelectorAll('.panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.id === `panel-${target}`);
-    });
+// Tabs (with roving tabindex & arrow-key navigation)
+const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
+
+function activateTab(tab: HTMLButtonElement, focus = false): void {
+  const target = tab.dataset.tab;
+  for (const el of tabButtons) {
+    const isActive = el === tab;
+    el.classList.toggle('active', isActive);
+    el.setAttribute('aria-selected', String(isActive));
+    el.tabIndex = isActive ? 0 : -1;
+  }
+  document.querySelectorAll<HTMLElement>('.panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === `panel-${target}`);
+  });
+  if (focus) tab.focus();
+}
+
+tabButtons.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateTab(tab));
+  tab.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabButtons[(index + delta + tabButtons.length) % tabButtons.length];
+      activateTab(next, true);
+    }
   });
 });
 

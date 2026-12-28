@@ -30,20 +30,50 @@
       </header>
 
       <nav class="tabs" role="tablist">
-        <button type="button" class="tab active" data-tab="general" data-i18n="tabGeneral">
+        <button
+          type="button"
+          class="tab active"
+          role="tab"
+          id="tab-general"
+          aria-selected="true"
+          aria-controls="panel-general"
+          tabindex="0"
+          data-tab="general"
+          data-i18n="tabGeneral"
+        >
           General
         </button>
-        <button type="button" class="tab" data-tab="rules" data-i18n="tabRules">
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          id="tab-rules"
+          aria-selected="false"
+          aria-controls="panel-rules"
+          tabindex="-1"
+          data-tab="rules"
+          data-i18n="tabRules"
+        >
           Domain Rules
         </button>
-        <button type="button" class="tab" data-tab="dict" data-i18n="tabDict">
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          id="tab-dict"
+          aria-selected="false"
+          aria-controls="panel-dict"
+          tabindex="-1"
+          data-tab="dict"
+          data-i18n="tabDict"
+        >
           Custom Dictionary
         </button>
       </nav>
 
       <main class="content">
         <!-- General Tab -->
-        <section class="panel active" id="panel-general">
+        <section class="panel active" id="panel-general" role="tabpanel" aria-labelledby="tab-general">
           <div class="card">
             <h2 data-i18n="sectionConversion">Conversion Behavior</h2>
 
@@ -95,7 +125,7 @@
         </section>
 
         <!-- Rules Tab -->
-        <section class="panel" id="panel-rules">
+        <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules">
           <div class="card">
             <h2 data-i18n="sectionAddRule">Add Domain / URL Rule</h2>
             <p class="hint" data-i18n="rulesHint">
@@ -144,7 +174,7 @@
         </section>
 
         <!-- Dictionary Tab -->
-        <section class="panel" id="panel-dict">
+        <section class="panel" id="panel-dict" role="tabpanel" aria-labelledby="tab-dict">
           <div class="card">
             <h2 data-i18n="sectionAddDict">Add Custom Dictionary Entry</h2>
             <p class="hint" data-i18n="dictHint">
