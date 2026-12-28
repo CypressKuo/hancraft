@@ -1,10 +1,11 @@
-import { applyI18n, t } from '../../utils/i18n';
+import { applyI18n, applyVersionTag, t } from '../../utils/i18n';
 import { extractHostname } from '../../utils/rules';
 import { getConfig, saveConfig } from '../../utils/storage';
 import { createId } from '../../utils/validate';
 import type { ContentMessage, PageStatus } from '../../utils/types';
 
 applyI18n();
+applyVersionTag();
 
 const domainLabel = document.getElementById('domainLabel')!;
 const statusPill = document.getElementById('statusPill')!;

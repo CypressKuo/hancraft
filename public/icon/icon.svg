@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <!-- Outer Notion-inspired squircle card (aligned with WikiCraft) -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="#191919"/>
+  <rect x="30" y="30" width="452" height="452" rx="102" stroke="#333333" stroke-width="12"/>
+
+  <!-- Inner elevated paper card -->
+  <rect x="68" y="68" width="376" height="376" rx="76" fill="#F7F7F5"/>
+
+  <!-- Subtle blue accent bookmark ribbon at top right -->
+  <path d="M348 68H388V148L368 132L348 148V68Z" fill="#2383E2"/>
+
+  <!-- Diagonal Simplified ("简") and Traditional ("繁") typography -->
+  <text x="172" y="182" text-anchor="middle" dominant-baseline="central"
+    font-family="'Songti SC', 'Noto Serif SC', 'STSong', serif"
+    font-size="148" font-weight="600" fill="#5F5F66">简</text>
+  <text x="336" y="338" text-anchor="middle" dominant-baseline="central"
+    font-family="'Songti TC', 'Noto Serif TC', 'STSong', serif"
+    font-size="164" font-weight="700" fill="#191919">繁</text>
+
+  <!-- Bidirectional blue conversion arcs -->
+  <path d="M308 150C336 160 356 184 362 218" stroke="#2383E2" stroke-width="16" stroke-linecap="round"/>
+  <path d="M362 248L340 218L380 214Z" fill="#2383E2"/>
+
+  <path d="M204 362C176 352 156 328 150 294" stroke="#2383E2" stroke-width="16" stroke-linecap="round"/>
+  <path d="M150 264L172 294L132 298Z" fill="#2383E2"/>
+</svg>

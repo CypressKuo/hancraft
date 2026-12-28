@@ -7,16 +7,24 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="popup">
+    <main class="popup">
       <header class="header">
         <div class="brand">
           <img class="brand-icon" src="/icon/128.png" alt="HanCraft" />
-          <div>
+          <div class="brand-text">
             <h1 class="brand-name" data-i18n="extName">HanCraft</h1>
             <p class="domain-text" id="domainLabel">—</p>
           </div>
         </div>
-        <span class="status-pill" id="statusPill" data-i18n="statusOriginal">Original</span>
+        <span
+          class="status-pill"
+          id="statusPill"
+          role="status"
+          aria-live="polite"
+          data-i18n="statusOriginal"
+        >
+          Original
+        </span>
       </header>
 
       <section class="section">
@@ -53,11 +61,24 @@
       </p>
 
       <footer class="footer">
-        <button type="button" class="link-btn" id="btnOptions" data-i18n="btnOpenOptions">
-          Settings, Rules &amp; Dictionary →
-        </button>
+        <div class="footer-links">
+          <button type="button" class="link-btn" id="btnOptions" data-i18n="btnOpenOptions">
+            Settings ↗
+          </button>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <a
+            href="https://github.com/CypressKuo/hancraft/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+            data-i18n="reportIssue"
+          >
+            Report issue
+          </a>
+        </div>
+        <span class="version-tag" id="version-tag">v1.0.0</span>
       </footer>
-    </div>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

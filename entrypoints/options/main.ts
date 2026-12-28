@@ -1,4 +1,4 @@
-import { applyI18n, t } from '../../utils/i18n';
+import { applyI18n, applyVersionTag, t } from '../../utils/i18n';
 import {
   MAX_RULE_PATTERN_LENGTH,
   evaluatePageRules,
@@ -28,6 +28,7 @@ import type {
 } from '../../utils/types';
 
 applyI18n();
+applyVersionTag();
 
 let config: HanCraftConfig;
 
