@@ -50,6 +50,7 @@ export interface PageStatus {
   state: 'original' | 's2t' | 't2s';
   isBlacklisted: boolean;
   matchedRulePattern?: string;
+  hostname?: string | null;
 }
 
 export type ContentMessage =

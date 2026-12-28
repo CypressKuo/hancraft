@@ -76,25 +76,25 @@ async function refreshSiteRuleButtons(): Promise<void> {
 
 async function init(): Promise<void> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !tab.url) {
+  if (!tab?.id) {
     setPageAvailable(false);
     return;
   }
 
   activeTabId = tab.id;
-  currentHost = extractHostname(tab.url);
-  domainLabel.textContent = currentHost ?? '—';
-
-  if (!currentHost) {
-    setPageAvailable(false);
-    return;
-  }
+  currentHost = tab.url ? extractHostname(tab.url) : null;
 
   const status = await sendToActiveTab({ type: 'GET_STATUS' });
   if (!status) {
+    domainLabel.textContent = currentHost ?? '—';
     setPageAvailable(false);
     return;
   }
+
+  if (!currentHost && status.hostname) {
+    currentHost = status.hostname;
+  }
+  domainLabel.textContent = currentHost ?? '—';
 
   setPageAvailable(true);
   renderStatus(status);
