@@ -1,6 +1,6 @@
 {
   "name": "hancraft",
-  "description": "A clean, customizable Traditional & Simplified Chinese web converter for Safari and Chrome.",
+  "description": "A clean, customizable Traditional & Simplified Chinese web converter for Safari (macOS, iOS, iPadOS).",
   "version": "1.0.0",
   "private": true,
   "type": "module",

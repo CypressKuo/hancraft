@@ -2,7 +2,7 @@
 
 Last updated: December 28, 2026
 
-HanCraft ("we", "our", or "the extension") is an open-source browser extension for Chrome and Safari (macOS) that converts Simplified and Traditional Chinese web pages locally with customizable domain rules and dictionaries.
+HanCraft ("we", "our", or "the extension") is an open-source Safari Web Extension for macOS, iOS, and iPadOS that converts Simplified and Traditional Chinese web pages locally with customizable domain rules and dictionaries.
 
 We take your privacy seriously. This Privacy Policy describes how HanCraft handles user information.
 

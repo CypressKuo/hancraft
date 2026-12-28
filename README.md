@@ -2,20 +2,21 @@
 
 **English** | [繁體中文](./README.zh-TW.md)
 
-![Safari Extension](https://img.shields.io/badge/Safari%20(macOS)-Open%20Source-006CFF?style=for-the-badge&logo=safari&logoColor=white)
-![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Safari Extension](https://img.shields.io/badge/Safari%20(macOS%20%7C%20iOS%20%7C%20iPadOS)-Open%20Source-006CFF?style=for-the-badge&logo=safari&logoColor=white)
 
-A clean, customizable **Traditional & Simplified Chinese web converter** for Safari and Chrome, built with **WXT + TypeScript + Manifest V3 + opencc-js**.
+A clean, customizable **Traditional & Simplified Chinese web converter** for **Safari (macOS, iOS, iPadOS)**, built with **WXT + TypeScript + Manifest V3 + opencc-js**.
 
 ---
 
 ## ✨ Key Features
 
 - **Flexible Conversion Modes**: Supports **Simplified → Traditional** (`s2twp` with Taiwan regional phrases or `s2t` characters only), **Traditional → Simplified** (`tw2sp` or `t2s`), **Smart Auto-Detection (Bidirectional)**, and lossless **One-Click Restore**.
+- **Japanese & Korean Auto-Skip Guard**: Automatically skips Japanese and Korean pages during auto-conversion (via `<html lang>` and Kana/Hangul script ratios with stricter thresholds on `lang="zh*"` pages), shows a clear skip status pill in the Popup, and still allows manual conversion anytime.
 - **Domain Rules & Blacklist Priority**: Choose between **Manual only**, **Matching rules only**, or **All websites (except blacklist)**. Blacklist rules always take highest priority, with support for exact domains, wildcards (`*.example.com`), URL prefixes, **Regular Expressions**, and a built-in URL tester.
-- **Custom Dictionary & Protected Terms**: Define custom `Simplified → Traditional` and `Traditional → Simplified` replacements that override OpenCC, plus **Protected Terms** that stay untouched during conversion. Supports JSON and plain-text (`source=target`) batch import/export.
-- **Dynamic Content & Safe DOM Traversal**: Automatically converts dynamically loaded content (SPAs, infinite scroll) via `MutationObserver`, while skipping `<code>`, `<pre>`, `<input>`, `<textarea>`, and `[contenteditable="true"]` elements.
-- **Multi-Language UI & Dark Mode**: Supports English, Traditional Chinese (`zh_TW`), and Simplified Chinese (`zh_CN`) with automatic Light/Dark mode.
+- **Custom Dictionary & Protected Terms**: Define custom `Simplified → Traditional` and `Traditional → Simplified` replacements (taking priority over both OpenCC and protected terms), plus **Protected Terms** that stay untouched. Supports JSON and plain-text (`source=target`) batch import/export.
+- **Hardened & Local-First**: Allowlist schema validation, rule/dictionary size caps (`500` rules / `5,000` terms / `2 MB` import), static ReDoS regex checks, non-backtracking wildcard matching, and `WeakRef`-based DOM node tracking.
+- **Dynamic Content & Safe DOM Traversal**: Automatically converts dynamically loaded content (SPAs, infinite scroll) via `MutationObserver` while skipping `<svg>`, `<code>`, `<pre>`, `<input>`, `<textarea>`, and editable `[contenteditable]` elements.
+- **Multi-Language UI & Craft Design**: Supports English, Traditional Chinese (`zh_TW`), and Simplified Chinese (`zh_CN`) with automatic Light/Dark mode aligned with the [WikiCraft Design System](./DESIGN.md).
 
 ---
 
@@ -25,34 +26,28 @@ A clean, customizable **Traditional & Simplified Chinese web converter** for Saf
 # Install dependencies
 npm install
 
-# Start development mode (with HMR)
-npm run dev
-
 # Run TypeScript type check
 npm run typecheck
 
-# Build unpacked extension for production (dist/chrome-mv3)
+# Build WebExtension bundle (dist/chrome-mv3) for Xcode conversion
 npm run build
 
-# Package zip for Chrome Web Store upload (dist/hancraft-1.0.0-chrome.zip)
-npm run zip
-
-# Generate Safari Extension Xcode project
-xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier me.cisplatin.hancraft --macos-only --no-open
+# Generate Safari Extension Xcode project (macOS + iOS + iPadOS)
+xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier me.cisplatin.hancraft --no-open
 ```
+
+> **Note**: Once you configure your Signing Team, `LSApplicationCategoryType`, or custom assets inside `HanCraft/HanCraft.xcodeproj`, avoid re-running `xcrun --force` so your Xcode settings are not overwritten.
 
 ---
 
-## 📦 Loading Unpacked Extension in Chrome
+## 📚 Documentation
 
-1. Run `npm run build`.
-2. Open `chrome://extensions/` in Chrome.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the `dist/chrome-mv3` folder inside this project directory.
-5. Open any Chinese web page and click the HanCraft toolbar icon to convert or configure rules.
+- [DESIGN.md](./DESIGN.md) — Craft Series visual tokens and accessibility standards
+- [CHANGELOG.md](./CHANGELOG.md) — Release history (Keep a Changelog)
+- [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) — Permissions and offline privacy guarantees
 
 ---
 
 ## 🔒 Privacy First
 
-HanCraft runs **100% locally** inside your browser. It does not collect, track, or transmit any user data, browsing history, or page content. See [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) for details.
+HanCraft runs **100% locally** inside Safari using bundled OpenCC dictionaries. It does not collect, track, or transmit any user data, browsing history, or page content. See [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) for details.

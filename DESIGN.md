@@ -1,6 +1,6 @@
 ---
 name: HanCraft
-description: A clean, customizable Traditional & Simplified Chinese web converter for Safari and Chrome, aligned with the WikiCraft design system.
+description: A clean, customizable Traditional & Simplified Chinese web converter for Safari (macOS, iOS, iPadOS), aligned with the WikiCraft design system.
 colors:
   accent-blue: "#1d70c4"
   accent-blue-hover: "#1a6ec4"
