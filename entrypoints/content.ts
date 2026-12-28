@@ -34,7 +34,9 @@ export default defineContentScript({
   runAt: 'document_idle',
   main() {
     const originalTexts = new WeakMap<Text, string>();
-    const trackedNodes = new Set<Text>();
+    const trackedRefs = new Set<WeakRef<Text>>();
+    const trackedSeen = new WeakSet<Text>();
+    let cachedDict: { direction: ResolvedDirection; compiled: CompiledCustomDict } | null = null;
     let originalTitle: string | null = null;
     let currentState: 'original' | ResolvedDirection = 'original';
     let currentConfig: HanCraftConfig | null = null;
@@ -43,11 +45,40 @@ export default defineContentScript({
     let observer: MutationObserver | null = null;
     let isApplying = false;
 
+    function getCompiledDict(config: HanCraftConfig, direction: ResolvedDirection): CompiledCustomDict {
+      if (cachedDict && cachedDict.direction === direction) {
+        return cachedDict.compiled;
+      }
+      const compiled = compileCustomDict(config.customDict, direction);
+      cachedDict = { direction, compiled };
+      return compiled;
+    }
+
+    function invalidateDictCache(): void {
+      cachedDict = null;
+    }
+
+    function trackNode(node: Text): void {
+      if (trackedSeen.has(node)) return;
+      trackedSeen.add(node);
+      trackedRefs.add(new WeakRef(node));
+      if (trackedRefs.size > 5000) {
+        for (const ref of trackedRefs) {
+          const deref = ref.deref();
+          if (!deref || !deref.isConnected) {
+            trackedRefs.delete(ref);
+          }
+        }
+      }
+    }
+
     function shouldSkipElement(el: Element | null): boolean {
       if (!el) return true;
       if (SKIP_TAGS.has(el.tagName)) return true;
       if ((el as HTMLElement).isContentEditable) return true;
-      if (el.closest('code, pre, textarea, [contenteditable="true"]')) return true;
+      if (el.closest('code, pre, textarea, [contenteditable]:not([contenteditable="false"])')) {
+        return true;
+      }
       return false;
     }
 
@@ -99,7 +130,7 @@ export default defineContentScript({
           if (source === undefined) {
             source = node.nodeValue ?? '';
             originalTexts.set(node, source);
-            trackedNodes.add(node);
+            trackNode(node);
           }
           const converted = convertText(
             source,
@@ -147,7 +178,7 @@ export default defineContentScript({
         if (isApplying || currentState === 'original' || !currentConfig) return;
 
         const targetDirection = currentState;
-        const compiledDict = compileCustomDict(currentConfig.customDict, targetDirection);
+        const compiledDict = getCompiledDict(currentConfig, targetDirection);
         const addedTextNodes: Text[] = [];
 
         for (const mutation of mutations) {
@@ -160,7 +191,7 @@ export default defineContentScript({
             if (!shouldSkipElement(textNode.parentElement)) {
               // Update stored original if page script intentionally mutated the node
               originalTexts.set(textNode, textNode.nodeValue ?? '');
-              trackedNodes.add(textNode);
+              trackNode(textNode);
               addedTextNodes.push(textNode);
             }
           }
@@ -185,7 +216,7 @@ export default defineContentScript({
         originalTitle ??
         document.title + ' ' + (document.body.innerText || document.body.textContent || '').slice(0, 4000);
       const resolved = resolveDirection(direction, sampleText);
-      const compiledDict = compileCustomDict(config.customDict, resolved);
+      const compiledDict = getCompiledDict(config, resolved);
 
       const nodes = collectTextNodes(document.body);
       applyConversionToNodes(nodes, resolved, config, compiledDict);
@@ -199,9 +230,10 @@ export default defineContentScript({
       stopObserver();
       isApplying = true;
       try {
-        for (const node of trackedNodes) {
-          if (!node.isConnected) {
-            trackedNodes.delete(node);
+        for (const ref of trackedRefs) {
+          const node = ref.deref();
+          if (!node || !node.isConnected) {
+            trackedRefs.delete(ref);
             continue;
           }
           const orig = originalTexts.get(node);
@@ -220,6 +252,7 @@ export default defineContentScript({
 
     async function init(): Promise<void> {
       currentConfig = await getConfig();
+      invalidateDictCache();
       const evaluation = evaluatePageRules(currentConfig, window.location.href);
       isBlacklisted = evaluation.isBlacklisted;
       matchedRulePattern = evaluation.matchedRule?.pattern;
@@ -231,6 +264,7 @@ export default defineContentScript({
 
     watchConfig((nextConfig) => {
       currentConfig = nextConfig;
+      invalidateDictCache();
       const evaluation = evaluatePageRules(nextConfig, window.location.href);
       isBlacklisted = evaluation.isBlacklisted;
       matchedRulePattern = evaluation.matchedRule?.pattern;
@@ -247,8 +281,16 @@ export default defineContentScript({
       }
     });
 
-    browser.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
-      if (message.type === 'GET_STATUS') {
+    browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+      if (sender.id && sender.id !== browser.runtime.id) {
+        return false;
+      }
+      if (!message || typeof message !== 'object' || !('type' in message)) {
+        return false;
+      }
+
+      const msg = message as ContentMessage;
+      if (msg.type === 'GET_STATUS') {
         const status: PageStatus = {
           state: currentState,
           isBlacklisted,
@@ -258,10 +300,14 @@ export default defineContentScript({
         return false;
       }
 
-      if (message.type === 'CONVERT') {
+      if (msg.type === 'CONVERT') {
+        if (msg.direction !== 's2t' && msg.direction !== 't2s' && msg.direction !== 'auto') {
+          return false;
+        }
         getConfig().then((config) => {
           currentConfig = config;
-          convertPage(message.direction, config);
+          invalidateDictCache();
+          convertPage(msg.direction, config);
           const status: PageStatus = {
             state: currentState,
             isBlacklisted,
@@ -272,7 +318,7 @@ export default defineContentScript({
         return true;
       }
 
-      if (message.type === 'RESTORE') {
+      if (msg.type === 'RESTORE') {
         restorePage();
         const status: PageStatus = {
           state: currentState,
