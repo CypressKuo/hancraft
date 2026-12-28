@@ -3,6 +3,8 @@ import { sanitizeConfig } from './validate';
 
 const STORAGE_KEY = 'hancraft_config';
 
+let saveQueue: Promise<void> = Promise.resolve();
+
 export async function getConfig(): Promise<HanCraftConfig> {
   const result = await browser.storage.local.get(STORAGE_KEY);
   const stored = result[STORAGE_KEY];
@@ -12,9 +14,13 @@ export async function getConfig(): Promise<HanCraftConfig> {
   return sanitizeConfig(stored, DEFAULT_CONFIG).config;
 }
 
-export async function saveConfig(config: HanCraftConfig): Promise<void> {
+export function saveConfig(config: HanCraftConfig): Promise<void> {
   const sanitized = sanitizeConfig(config, DEFAULT_CONFIG).config;
-  await browser.storage.local.set({ [STORAGE_KEY]: sanitized });
+  const run = saveQueue.then(async () => {
+    await browser.storage.local.set({ [STORAGE_KEY]: sanitized });
+  });
+  saveQueue = run.catch(() => {});
+  return run;
 }
 
 export function watchConfig(callback: (config: HanCraftConfig) => void): () => void {
