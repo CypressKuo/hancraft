@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Privacy Policy Format**: Aligned `PRIVACY_POLICY.md` to the 5-section WikiCraft format documenting `hancraft_config` and offline OpenCC execution.
 
 ### Fixed
+- **Chrome MV3 Popup Compatibility (`activeTab` + `hostname` fallback)**: Added `activeTab` permission in `wxt.config.ts` and returned `hostname` in `GET_STATUS` responses so the Popup reliably detects the active page on Chrome (previously `tab.url` was `undefined` without `activeTab`/`tabs`).
+- **MutationObserver Restore Bug**: Called `observer?.takeRecords()` before clearing `isApplying` in `applyConversionToNodes()` so HanCraft's own `nodeValue` updates do not trigger microtask `characterData` callbacks that overwrite saved original text (fixing lossless restore of dynamically added nodes).
+- **SVG Element Skipping**: Normalized `el.tagName.toUpperCase()` and added `svg` to `el.closest(...)` inside `shouldSkipElement()` so `<svg><text>` nodes are properly skipped in HTML documents.
+- **Custom Dictionary Precedence**: Fixed `compileCustomDict()` sorting so custom replacements override `protect` entries when both share the same `source` term.
 - **Content Script Hardening & Memory Management**: Validated `sender.id` and message payloads in `onMessage`, expanded `contenteditable` skip checks to `[contenteditable]:not([contenteditable="false"])`, cached compiled custom dictionaries across `MutationObserver` callbacks, and replaced strong `Set<Text>` tracking with `WeakRef<Text>` + `WeakSet<Text>`.
 - **Duplicate Auto-Import Warning**: Removed duplicate `createId` re-export from `utils/storage.ts`.
 

@@ -33,6 +33,7 @@ This configuration data is stored locally within your browser and is never trans
 ## 3. Permissions & Network Communications
 
 - **`storage`**: Used exclusively to persist `hancraft_config` locally.
+- **`activeTab`**: Used when you open the extension popup to read the active tab's hostname and send conversion/restore commands to that tab.
 - **Host Permissions (`<all_urls>`)**: Used strictly inside your browser to read and convert visible text nodes according to your rules or manual actions.
 
 HanCraft runs entirely offline on your device using bundled OpenCC dictionaries (`opencc-js`). It does not initiate any external network requests or transmit any data across the internet.
