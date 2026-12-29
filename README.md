@@ -6,9 +6,9 @@
 
 A clean, customizable **Traditional & Simplified Chinese web converter** for **Safari (macOS, iOS, iPadOS)**, built with **WXT + TypeScript + Manifest V3 + opencc-js**.
 
-![HanCraft Before and After Comparison](./assets/hancraft-before-after-1280x800.png)
+![HanCraft Before and After Comparison](./assets/hancraft-before-after-zhTW-1280x800.png)
 
-![HanCraft Light and Dark Mode Settings](./assets/hancraft-light-dark-1280x800.png)
+![HanCraft Light and Dark Mode Settings](./assets/hancraft-light-dark-zhTW-1280x800.png)
 
 ---
 
