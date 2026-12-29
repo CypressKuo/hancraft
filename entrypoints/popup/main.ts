@@ -59,7 +59,11 @@ function setPageAvailable(available: boolean): void {
 async function sendToActiveTab(message: ContentMessage): Promise<PageStatus | null> {
   if (activeTabId === null) return null;
   try {
-    return (await browser.tabs.sendMessage(activeTabId, message)) as PageStatus;
+    const response = await Promise.race([
+      browser.tabs.sendMessage(activeTabId, message) as Promise<PageStatus | undefined>,
+      new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 4000)),
+    ]);
+    return response ?? null;
   } catch {
     return null;
   }
