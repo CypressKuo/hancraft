@@ -107,24 +107,38 @@ async function init(): Promise<void> {
   await refreshSiteRuleButtons();
 }
 
-btnS2T.addEventListener('click', async () => {
-  const status = await sendToActiveTab({ type: 'CONVERT', direction: 's2t' });
-  if (status) renderStatus(status);
+let isBusy = false;
+
+async function runAction(message: ContentMessage): Promise<void> {
+  if (isBusy || activeTabId === null) return;
+  isBusy = true;
+  try {
+    let status = await sendToActiveTab(message);
+    if (!status) {
+      status = await sendToActiveTab({ type: 'GET_STATUS' });
+    }
+    if (status) {
+      renderStatus(status);
+    }
+  } finally {
+    isBusy = false;
+  }
+}
+
+btnS2T.addEventListener('click', () => {
+  void runAction({ type: 'CONVERT', direction: 's2t' });
 });
 
-btnT2S.addEventListener('click', async () => {
-  const status = await sendToActiveTab({ type: 'CONVERT', direction: 't2s' });
-  if (status) renderStatus(status);
+btnT2S.addEventListener('click', () => {
+  void runAction({ type: 'CONVERT', direction: 't2s' });
 });
 
-btnAuto.addEventListener('click', async () => {
-  const status = await sendToActiveTab({ type: 'CONVERT', direction: 'auto' });
-  if (status) renderStatus(status);
+btnAuto.addEventListener('click', () => {
+  void runAction({ type: 'CONVERT', direction: 'auto' });
 });
 
-btnRestore.addEventListener('click', async () => {
-  const status = await sendToActiveTab({ type: 'RESTORE' });
-  if (status) renderStatus(status);
+btnRestore.addEventListener('click', () => {
+  void runAction({ type: 'RESTORE' });
 });
 
 btnToggleBlacklist.addEventListener('click', async () => {

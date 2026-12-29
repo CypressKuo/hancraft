@@ -68,8 +68,11 @@ export default defineContentScript({
       if (trackedRefs.size > 5000) {
         for (const ref of trackedRefs) {
           const deref = ref.deref();
-          if (!deref || !deref.isConnected) {
+          if (!deref) {
             trackedRefs.delete(ref);
+          } else if (!deref.isConnected) {
+            trackedRefs.delete(ref);
+            trackedSeen.delete(deref);
           }
         }
       }
@@ -154,7 +157,12 @@ export default defineContentScript({
     }
 
     function applyTitle(direction: ResolvedDirection, config: HanCraftConfig, compiledDict: CompiledCustomDict): void {
-      if (!config.convertTitle) return;
+      if (!config.convertTitle) {
+        if (originalTitle !== null && document.title !== originalTitle) {
+          document.title = originalTitle;
+        }
+        return;
+      }
       if (originalTitle === null) {
         originalTitle = document.title;
       }
@@ -216,19 +224,26 @@ export default defineContentScript({
     }
 
     function getSampleText(): string {
-      return (
-        originalTitle ??
-        document.title + ' ' + (document.body?.innerText || document.body?.textContent || '').slice(0, 4000)
-      );
+      const titleText = originalTitle ?? document.title;
+      const bodyText = (document.body?.innerText || document.body?.textContent || '').slice(0, 4000);
+      return `${titleText} ${bodyText}`;
     }
 
-    function convertPage(direction: ConversionDirection, config: HanCraftConfig): void {
+    function convertPage(
+      direction: ConversionDirection,
+      config: HanCraftConfig,
+      toggleWhenActive = false,
+    ): void {
       if (!document.body) return;
 
-      const sampleText = getSampleText();
-      const resolved = resolveDirection(direction, sampleText);
-      const compiledDict = getCompiledDict(config, resolved);
+      let resolved: ResolvedDirection;
+      if (direction === 'auto' && toggleWhenActive && currentState !== 'original') {
+        resolved = currentState === 's2t' ? 't2s' : 's2t';
+      } else {
+        resolved = resolveDirection(direction, getSampleText());
+      }
 
+      const compiledDict = getCompiledDict(config, resolved);
       const nodes = collectTextNodes(document.body);
       applyConversionToNodes(nodes, resolved, config, compiledDict);
       applyTitle(resolved, config, compiledDict);
@@ -244,8 +259,13 @@ export default defineContentScript({
       try {
         for (const ref of trackedRefs) {
           const node = ref.deref();
-          if (!node || !node.isConnected) {
+          if (!node) {
             trackedRefs.delete(ref);
+            continue;
+          }
+          if (!node.isConnected) {
+            trackedRefs.delete(ref);
+            trackedSeen.delete(node);
             continue;
           }
           const orig = originalTexts.get(node);
@@ -352,12 +372,26 @@ export default defineContentScript({
         if (msg.direction !== 's2t' && msg.direction !== 't2s' && msg.direction !== 'auto') {
           return false;
         }
-        getConfig().then((config) => {
-          currentConfig = config;
-          invalidateDictCache();
-          convertPage(msg.direction, config);
+        if (currentConfig) {
+          convertPage(msg.direction, currentConfig, true);
           sendResponse(buildStatus());
-        });
+          // Refresh config asynchronously in the background if needed
+          void getConfig().then((fresh) => {
+            currentConfig = fresh;
+            invalidateDictCache();
+          });
+          return false;
+        }
+        getConfig()
+          .then((config) => {
+            currentConfig = config;
+            invalidateDictCache();
+            convertPage(msg.direction, config, true);
+            sendResponse(buildStatus());
+          })
+          .catch(() => {
+            sendResponse(buildStatus());
+          });
         return true;
       }
 
