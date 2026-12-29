@@ -37,7 +37,7 @@ npm run typecheck
 npm run build
 
 # 產生 Safari 擴充功能 Xcode 專案（macOS + iOS + iPadOS）
-xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier me.cisplatin.hancraft --no-open
+xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier com.cypresskuo.hancraft --no-open
 ```
 
 > **提醒**：在 Xcode 完成 Signing Team、`LSApplicationCategoryType` 或自訂資源設定後，請勿再次執行 `xcrun --force`，以免覆蓋既有的 Xcode 設定。

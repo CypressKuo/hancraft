@@ -37,7 +37,7 @@ npm run typecheck
 npm run build
 
 # Generate Safari Extension Xcode project (macOS + iOS + iPadOS)
-xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier me.cisplatin.hancraft --no-open
+xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-name HanCraft --bundle-identifier com.cypresskuo.hancraft --no-open
 ```
 
 > **Note**: Once you configure your Signing Team, `LSApplicationCategoryType`, or custom assets inside `HanCraft/HanCraft.xcodeproj`, avoid re-running `xcrun --force` so your Xcode settings are not overwritten.
