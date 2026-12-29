@@ -55,3 +55,11 @@ xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-
 ## 🔒 隱私權承諾
 
 HanCraft 完全在 Safari 本地端離線執行，不收集、追蹤或傳輸使用者資料、瀏覽紀錄與網頁內容。詳細說明請見 [PRIVACY_POLICY.md](./PRIVACY_POLICY.md)。
+
+---
+
+## ☕ 贊助支持
+
+HanCraft 免費且開源。如果這個工具對你有幫助，歡迎透過 Ko-fi 請我喝杯咖啡，支持後續維護與更新：
+
+[![在 Ko-fi 上贊助](https://img.shields.io/badge/Ko--fi-%E8%B4%8A%E5%8A%A9%E6%94%AF%E6%8C%81-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/cypresskuo)

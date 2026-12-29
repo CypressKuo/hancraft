@@ -55,3 +55,11 @@ xcrun safari-web-extension-converter dist/chrome-mv3 --project-location . --app-
 ## 🔒 Privacy First
 
 HanCraft runs **100% locally** inside Safari using bundled OpenCC dictionaries. It does not collect, track, or transmit any user data, browsing history, or page content. See [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) for details.
+
+---
+
+## ☕ Support
+
+HanCraft is free and open source. If you find it useful, you can support ongoing development on Ko-fi:
+
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/cypresskuo)
