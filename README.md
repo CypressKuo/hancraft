@@ -2,7 +2,8 @@
 
 **English** | [繁體中文](./README.zh-TW.md)
 
-![Safari Extension](https://img.shields.io/badge/Safari%20(macOS%20%7C%20iOS%20%7C%20iPadOS)-Open%20Source-006CFF?style=for-the-badge&logo=safari&logoColor=white)
+[![App Store (iOS · iPadOS)](https://img.shields.io/badge/Safari%20(iOS%20%C2%B7%20iPadOS)-App%20Store-006CFF?style=for-the-badge&logo=safari&logoColor=white)](https://apps.apple.com/app/id6853497230)
+![macOS In Review](https://img.shields.io/badge/macOS-In%20Review-8E8E93?style=for-the-badge&logo=apple&logoColor=white)
 
 A clean, customizable **Traditional & Simplified Chinese web converter** for **Safari (macOS, iOS, iPadOS)**, built with **WXT + TypeScript + Manifest V3 + opencc-js**.
 

@@ -2,7 +2,8 @@
 
 [English](./README.md) | **繁體中文**
 
-![Safari 延伸功能](https://img.shields.io/badge/Safari%20(macOS%20%7C%20iOS%20%7C%20iPadOS)-Open%20Source-006CFF?style=for-the-badge&logo=safari&logoColor=white)
+[![App Store（iOS · iPadOS）](https://img.shields.io/badge/Safari%20(iOS%20%C2%B7%20iPadOS)-App%20Store-006CFF?style=for-the-badge&logo=safari&logoColor=white)](https://apps.apple.com/app/id6853497230)
+![macOS 審核中](https://img.shields.io/badge/macOS-%E5%AF%A9%E6%A0%B8%E4%B8%AD-8E8E93?style=for-the-badge&logo=apple&logoColor=white)
 
 支援 macOS、iOS 與 iPadOS 的 Safari 簡繁體中文網頁轉換擴充功能，可自訂規則與字詞庫，使用 WXT、TypeScript、Manifest V3 與 opencc-js 開發。
 
