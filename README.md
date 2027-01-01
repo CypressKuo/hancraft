@@ -60,6 +60,7 @@ HanCraft runs **100% locally** inside Safari using bundled OpenCC dictionaries. 
 
 ## ☕ Support
 
-HanCraft is free and open source. If you find it useful, you can support ongoing development on Ko-fi:
+HanCraft is free and open source. If you find it useful, you can support ongoing development:
 
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/cypresskuo)
+[![Support via O'Pay (Taiwan)](https://img.shields.io/badge/O'Pay-Taiwan%20(TWD)-00A651?style=for-the-badge)](https://payment.opay.tw/Broadcaster/Donate/DD53BD0D7CAEF85B9FA1E7F52004C359)
